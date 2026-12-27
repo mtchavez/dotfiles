@@ -212,6 +212,8 @@ set --export PATH $BUN_INSTALL/bin $PATH
 # source "/Users/mtchavez/Exercism/zig/emsdk/emsdk_env.fish"
 
 ### zoxide ###
-zoxide init fish | source
+if type -q zoxide
+    zoxide init fish | source
+end
 
 set -gx PATH "$HOME/.local/bin" $PATH

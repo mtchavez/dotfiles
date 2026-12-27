@@ -1,14 +1,16 @@
 # Dotfiles
 
-My dotfiles and homebrew dev dependencies.
-Mostly taken from this amazing repo https://github.com/mathiasbynens/dotfiles
-With my refinements for what works for me.
+My macOS dotfiles: fish, tmux, git and a few language and tool configs.
+Based on [Mathias Bynens's dotfiles](https://github.com/mathiasbynens/dotfiles)
+with the refinements I use day to day.
+
+`v1.0.0` is the snapshot from before the v2 refresh.
 
 ## Installation
 
 ### Using Git and the bootstrap script
 
-You can clone the repository wherever you want. (I like to keep it in `~/Projects/dotfiles`, with `~/dotfiles` as a symlink.) The bootstrapper script will pull in the latest version and copy the files to your home folder.
+You can clone the repository wherever you want. (I like to keep it in `~/workspace/dotfiles`.) The bootstrap script pulls the latest version and copies the files to your home folder with `rsync`.
 
 ```bash
 git clone https://github.com/mtchavez/dotfiles.git && cd dotfiles && source bootstrap.sh
@@ -26,73 +28,68 @@ Alternatively, to update while avoiding the confirmation prompt:
 set -- -f; source bootstrap.sh
 ```
 
+To copy the files without pulling first (for example from a branch or in CI), set `NO_PULL`:
+
+```bash
+NO_PULL=1 bash bootstrap.sh -p
+```
+
+`bootstrap.sh` only adds and overwrites files. It never deletes anything, so remove files this repo no longer ships (like `~/coffeelint.json`) by hand.
+
 ### Git-free install
 
 To install these dotfiles without Git:
 
 ```bash
-cd; curl -#L https://github.com/mtchavez/dotfiles/tarball/master | tar -xzv --strip-components 1 --exclude={README.md,bootstrap.sh,LICENSE-MIT.txt}
+cd; curl -#L https://github.com/mtchavez/dotfiles/tarball/master | tar -xzv --strip-components 1 --exclude={README.md,bootstrap.sh,test.sh,.github,.gitleaks.toml}
 ```
 
 To update later on, just run that command again.
 
-### Specify the `$PATH`
+## Requirements
 
-If `~/.path` exists, it will be sourced along with the other files, before any feature testing (such as [detecting which version of `ls` is being used](https://github.com/mathiasbynens/dotfiles/blob/aff769fd75225d8f2e481185a71d5e05b76002dc/.aliases#L21-26)) takes place.
-
-Here’s an example `~/.path` file that adds `~/utils` to the `$PATH`:
+The configs expect these tools. Install them with [Homebrew](https://brew.sh/):
 
 ```bash
-export PATH="$HOME/utils:$PATH"
+brew install fish tmux asdf starship zoxide eza fzf direnv jenv lazygit sesh rmpc
+brew install --cask ghostty
 ```
 
-### Add custom commands without creating a new fork
+- **fish** is the main shell. The config is `~/.config/fish/config.fish`.
+- **tmux** uses [tpm](https://github.com/tmux-plugins/tpm). Install tpm with `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm`, start tmux, then press `prefix + I` to install the plugins.
+- **Ghostty** provides the `ghostty` terminfo that `.tmux.conf` sets as `default-terminal`. Without it, tmux fails to start.
 
-If `~/.extra` exists, it will be sourced along with the other files. You can use this to add a few custom commands without the need to fork this entire repository, or to add commands you don’t want to commit to a public repository.
+## Local overrides and secrets
 
-My `~/.extra` looks something like this:
+Anything machine specific or secret goes in `~/.config/fish/custom/*.fish`. `config.fish` sources every file in that folder, and the repo ignores everything in it except `.gitkeep`. For example, put API keys in `~/.config/fish/custom/private-env.fish`:
+
+```fish
+set -gx SOME_API_KEY "..."
+```
+
+The bash setup (`.bash_profile` and friends) is legacy. If you still use bash, it sources `~/.extra`, which works the same way for bash. Keep git credentials and keys out of this repository.
+
+## Git
+
+`.gitconfig` fetches over HTTPS and pushes over SSH (`pushInsteadOf`). A new machine can clone public repos with no key, but you need an SSH key on GitHub to push.
+
+`user.name`, `user.email` and `signingkey` are mine. Change them if you use this repo yourself.
+
+## Testing
 
 ```bash
-# Git credentials
-# Not in the repository, to prevent people from accidentally committing under my name
-GIT_AUTHOR_NAME="Mathias Bynens"
-GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
-git config --global user.name "$GIT_AUTHOR_NAME"
-GIT_AUTHOR_EMAIL="mathias@mailinator.com"
-GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
-git config --global user.email "$GIT_AUTHOR_EMAIL"
+./test.sh
 ```
 
-You could also use `~/.extra` to override settings, functions and aliases from my dotfiles repository. It’s probably better to [fork this repository](https://github.com/mathiasbynens/dotfiles/fork) instead, though.
+It checks for leaked secrets ([gitleaks](https://github.com/gitleaks/gitleaks)), shell, Python, JSON and YAML syntax, that `.gitconfig` and `.tmux.conf` load, and that `bootstrap.sh` plus `config.fish` work in an empty home directory. GitHub Actions runs the same script on every pull request. It cannot tell you whether aliases or tools behave, only that nothing is broken.
 
-### Sensible OS X defaults
+## macOS defaults (legacy)
 
-When setting up a new Mac, you may want to set some sensible OS X defaults:
-
-```bash
-./.osx
-```
-
-### Install Homebrew formulae
-
-When setting up a new Mac, you may want to install some common [Homebrew](http://brew.sh/) formulae (after installing Homebrew, of course):
-
-```bash
-brew bundle ~/Brewfile
-```
-
-### Install native apps with `brew cask`
-
-You could also install native apps with [`brew cask`](https://github.com/phinze/homebrew-cask):
-
-```bash
-brew bundle ~/Caskfile
-```
+`.osx` is Mathias's script for macOS defaults. It is not run by `bootstrap.sh`, and many of its settings (Dashboard, old Safari options, hibernation) are outdated. Read it before running `./.osx`.
 
 ## Feedback
 
-Suggestions/improvements
-[welcome](https://github.com/mathiasbynens/dotfiles/issues)!
+Suggestions and improvements are welcome in the [issues](https://github.com/mtchavez/dotfiles/issues).
 
 ## Mostly Authored By
 

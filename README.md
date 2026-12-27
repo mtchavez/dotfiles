@@ -48,12 +48,7 @@ To update later on, just run that command again.
 
 ## Requirements
 
-The configs expect these tools. Install them with [Homebrew](https://brew.sh/):
-
-```bash
-brew install fish tmux asdf starship zoxide eza fzf direnv jenv lazygit sesh rmpc
-brew install --cask ghostty
-```
+These dotfiles only manage configuration. Installing the tools themselves (Homebrew packages and apps) is handled by a separate machine provisioning repo. The configs expect: fish, tmux, asdf, starship, zoxide, eza, fzf, direnv, jenv, lazygit, sesh, rmpc and Ghostty.
 
 - **fish** is the main shell. The config is `~/.config/fish/config.fish`.
 - **tmux** uses [tpm](https://github.com/tmux-plugins/tpm). Install tpm with `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm`, start tmux, then press `prefix + I` to install the plugins.

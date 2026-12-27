@@ -1,4 +1,5 @@
 AllCops:
+  NewCops: enable
   Exclude:
     - db/schema.rb
     - vendor/**/*
@@ -10,12 +11,6 @@ Style/Documentation:
 Layout/LineLength:
   Max: 120
 
-Lint/RaiseException:
-  Enabled: true
-
-Lint/StructNewOverride:
-  Enabled: true
-
 Metrics/MethodLength:
   Max: 15
 
@@ -26,9 +21,6 @@ Metrics/BlockLength:
     - 'Rakefile'
     - '**/*.rake'
     - 'spec/**/*.rb'
-
-Style/HashEachMethods:
-  Enabled: true
 
 Style/PercentLiteralDelimiters:
   PreferredDelimiters:
@@ -44,9 +36,3 @@ Style/PercentLiteralDelimiters:
 
 Style/FrozenStringLiteralComment:
   Enabled: false
-
-Style/HashTransformKeys:
-  Enabled: true
-
-Style/HashTransformValues:
-  Enabled: true

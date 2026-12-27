@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "GPG key fingerprints are public identifiers"
+regexTarget = "line"
+regexes = ['''signingkey\s*=\s*[0-9A-Fa-f]{16,40}\s*$''']

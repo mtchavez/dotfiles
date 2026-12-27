@@ -3,33 +3,29 @@ set default_path /usr/bin /usr/sbin /bin /sbin
 set homebrew /opt/homebrew/bin /opt/homebrew/sbin /usr/local/bin
 set home_bin $HOME/bin
 
+set -gx ASDF_DATA_DIR $HOME/.asdf
+set asdf_shims $ASDF_DATA_DIR/shims
+
 ### Ruby
 # . (rbenv init -|psub)
 # set rbenv_paths $HOME/.rbenv/shims
 
 ### Go
 set -gx GOPATH $HOME/go
-set -gx GOROOT /opt/homebrew/opt/go/libexec
-set -gx GOBIN $GOROOT/bin
-set go_paths $GOPATH/bin $GOBIN
+set go_paths $GOPATH/bin
 
 ### Rust
 set rust_paths $HOME/.cargo/bin
 
 ### Node
-set -gx NODE_PATH /usr/local/share/npm/lib/node_modules /usr/local/lib/node /usr/local/lib/node_modules
-
 set pnpm_home /Users/mtchavez/Library/pnpm
 set -gx PNPM_HOME $pnpm_home
 
 ### Python
-set python_paths ~/Library/Python/3.9/bin /opt/homebrew/opt/python/libexec/bin
-
-### Java ###
-set java_paths ~/.jenv/bin
+set python_paths /opt/homebrew/opt/python/libexec/bin
 
 ### Set PATH
-set -gx PATH $go_paths $rust_paths $python_paths $homebrew $home_bin $default_path $java_paths
+set -gx PATH $asdf_shims $go_paths $rust_paths $python_paths $homebrew $home_bin $pnpm_home $default_path
 
 ### Python ###
 set -e PYTHON_VERSION
@@ -46,32 +42,12 @@ set -x EDITOR vim -f
 ### Git ###
 set -x GIT_TERMINAL_PROMPT 1
 
-### Theme ###
-set -g theme_display_nvm yes
-set -g theme_display_node yes
-set -g theme_display_rust no
+### EZA ###
+set -x EZA_ICONS_AUTO on
+set -x EZA_CONFIG_DIR $HOME/.config/eza
 
-set -g theme_display_git yes
-set -g theme_display_git_dirty yes
-set -g theme_display_git_untracked yes
-set -g theme_display_git_ahead_verbose yes
-set -g theme_display_git_dirty_verbose yes
-set -g theme_display_git_master_branch yes
-set -g theme_git_worktree_support yes
-set -g theme_display_vagrant yes
-set -g theme_display_docker_machine yes
-set -g theme_display_k8s_context yes
-set -g theme_display_hg yes
-set -g theme_display_virtualenv yes
-set -g theme_display_ruby yes
-set -g theme_display_user ssh
-set -g theme_display_hostname ssh
-set -g theme_date_format "+%a %H:%M"
-set -g theme_color_scheme dark
+### Prompt ###
 set -g fish_prompt_pwd_dir_length 2
-set -g theme_project_dir_length 2
-set -g theme_newline_cursor yes
-### END Theme ###
 
 ### The Fuck ###
 # thefuck --alias | source
@@ -83,54 +59,38 @@ set -x FZF_DEFAULT_COMMAND 'rg --files --hidden --smart-case --glob "!.git/*,!*.
 
 ### Aliases ###
 
+# EZA
+alias ls eza
+
 # Rehash fish configs quickly - doesn't truly reload, launches a new shell, but results the same
 alias reload 'exec fish -l'
 
 # Ruby
-alias b "bundle"
+alias b bundle
 alias be "bundle exec"
-alias rk "rake"
-alias rb "ruby"
+alias rk rake
+alias rb ruby
 
 # IP addresses
 alias ip "dig +short myip.opendns.com @resolver1.opendns.com"
 alias localip "ipconfig getifaddr en0"
 alias ips "ifconfig -a | grep -o 'inet6\? \(addr:\)\?\s\?\(\(\([0-9]\+\.\)\{3\}[0-9]\+\)\|[a-fA-F0-9:]\+\)' | awk '{ sub(/inet6? (addr:)? ?/, \"\"); print }'"
 
-# Enhanced WHOIS lookups
-alias whois "whois -h whois-servers.net"
-
 # Flush Directory Service cache
-alias flush "dscacheutil -flushcache and killall -HUP mDNSResponder"
-
-# Postgres
-alias pgstart "pg_ctl -D /usr/local/var/postgres -l /usr/local/var/postgres/server.log start"
-alias pgstop "pg_ctl -D /usr/local/var/postgres stop -s -m fast"
-
-# Mysql
-alias mystart "mysql.server start"
-alias mystop "killapp mysql"
+alias flush "sudo dscacheutil -flushcache; and sudo killall -HUP mDNSResponder"
 
 # Vagrant
-alias v "vagrant"
-alias vag "vagrant"
+alias v vagrant
+alias vag vagrant
 
 #
 # Compose Helpers
 #
 # NOTE: this overrides 'dc' which is a reverse polish notation calculator
-alias dc "docker-compose"
+alias dc docker-compose
 alias dcr "docker-compose run --rm"
 alias dcs "docker-compose stop"
 alias dcrm "docker-compose rm -f"
-
-#
-# Machine helpers
-#
-alias dm "docker-machine"
-alias dml "docker-machine ls"
-alias dmip "docker-machine ip"
-alias dmenv "docker-machine env"
 
 #
 # Sys helpers
@@ -151,86 +111,109 @@ alias urlencode 'python -c "import urllib.parse; import sys; print(urllib.parse.
 # Utility functions
 #
 function psapp
-  ps -ax | grep -i "$argv" | grep -i -v  "grep.*$argv" | awk '{print $1}'
+    ps -ax | grep -i "$argv" | grep -i -v "grep.*$argv" | awk '{print $1}'
 end
 
 function digga
-  dig +nocmd "$argv" any +multiline +noall +answer
+    dig +nocmd "$argv" any +multiline +noall +answer
 end
 
 function killapp
-  kill (psapp $argv)
+    kill (psapp $argv)
 end
 
 function mkp
-  mkdir -p $argv
-  cd $argv
+    mkdir -p $argv
+    cd $argv
 end
 
 # Docker
 
 function dcleanup
-  docker rm -v (docker ps --filter "status=exited" -q 2>/dev/null) 2>/dev/null
-  docker rmi (docker images --filter "dangling=true" -q 2>/dev/null) 2>/dev/null
-  docker rm (docker ps -a --filter "status=dead" -f -q 2> /dev/null) 2>/dev/null
+    docker rm -v (docker ps --filter "status=exited" -q 2>/dev/null) 2>/dev/null
+    docker rmi (docker images --filter "dangling=true" -q 2>/dev/null) 2>/dev/null
+    docker rm (docker ps -a --filter "status=dead" -f -q 2> /dev/null) 2>/dev/null
 end
 
 function dprune
-  docker system prune
+    docker system prune
 end
 
 function dce
-  set service $argv[1]
-  set entrypoint $argv[2..-1]
-  docker-compose run --rm --entrypoint "$entrypoint" "$service"
+    set service $argv[1]
+    set entrypoint $argv[2..-1]
+    docker-compose run --rm --entrypoint "$entrypoint" "$service"
 end
 
 function dremstop
-  set state (docker inspect --format "{{.State.Running}}" $argv 2>/dev/null)
+    set state (docker inspect --format "{{.State.Running}}" $argv 2>/dev/null)
 
-  if $state == "false"
-    docker rm $argv
-  end
+    if test "$state" = false
+        docker rm $argv
+    end
 end
 
 #
 # Load custom
 #
-if test -d ~/.config/fish/custom;
-  for customfile in ~/.config/fish/custom/*.fish
-    source $customfile
-  end
+if test -d ~/.config/fish/custom
+    for customfile in ~/.config/fish/custom/*.fish
+        source $customfile
+    end
 end
-
-#
-# Autojump
-#
-[ -f /opt/homebrew/share/autojump/autojump.fish ]; and source /opt/homebrew/share/autojump/autojump.fish
 
 #
 # Load ASDF Version Manager if exists and is asked for
 #
-if test -f ~/.asdf/asdf.fish; # and contains "true" $ASDF
-  source ~/.asdf/asdf.fish
+if test -z $ASDF_DATA_DIR
+    set _asdf_shims "$HOME/.asdf/shims"
+else
+    set _asdf_shims "$ASDF_DATA_DIR/shims"
 end
+
+# Do not use fish_add_path (added in Fish 3.2) because it
+# potentially changes the order of items in PATH
+if not contains $_asdf_shims $PATH
+    set -gx --prepend PATH $_asdf_shims
+end
+set --erase _asdf_shims
 
 #
 # Direnv hook
 #
-if test -f /opt/homebrew/bin/direnv;
-  eval (direnv hook fish)
+if test -f /opt/homebrew/bin/direnv
+    eval (direnv hook fish)
 end
 
 #
 # Jenv init
 #
-if test -f /opt/homebrew/bin/jenv;
-  status --is-interactive; and source (jenv init -|psub)
+if test -f /opt/homebrew/bin/jenv
+    status --is-interactive; and source (jenv init -|psub)
 end
 
 #
 # If using starship cross shell prompt, initialize it.
 #
-if test -f /opt/homebrew/bin/starship;
-  starship init fish | source
+if test -f /opt/homebrew/bin/starship
+    starship init fish | source
 end
+
+# ZVM
+set -gx ZVM_INSTALL "$HOME/.zvm/self"
+set -gx PATH "$HOME/.zvm/bin" $PATH
+set -gx PATH $PATH "$ZVM_INSTALL"
+
+# bun
+set --export BUN_INSTALL "$HOME/.bun"
+set --export PATH $BUN_INSTALL/bin $PATH
+
+# set -x EMSDK_QUIET 1
+# source "/Users/mtchavez/Exercism/zig/emsdk/emsdk_env.fish"
+
+### zoxide ###
+if type -q zoxide
+    zoxide init fish | source
+end
+
+set -gx PATH "$HOME/.local/bin" $PATH

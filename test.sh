@@ -34,8 +34,7 @@ fi
 
 check "python .pythonrc.py" python3 -c "import ast; ast.parse(open('.pythonrc.py').read())"
 
-for f in .bash_profile .bashrc .bash_prompt .bash_environments .exports .aliases \
-         .functions .dockerfunc .profile .osx bootstrap.sh bin/*; do
+for f in .osx bootstrap.sh bin/*; do
   check "bash -n $f" bash -n "$f"
 done
 

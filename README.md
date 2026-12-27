@@ -62,7 +62,7 @@ Anything machine specific or secret goes in `~/.config/fish/custom/*.fish`. `con
 set -gx SOME_API_KEY "..."
 ```
 
-The bash setup (`.bash_profile` and friends) is legacy. If you still use bash, it sources `~/.extra`, which works the same way for bash. Keep git credentials and keys out of this repository.
+Keep git credentials and keys out of this repository.
 
 ## Git
 

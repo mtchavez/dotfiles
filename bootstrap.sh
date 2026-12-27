@@ -1,7 +1,7 @@
 #!/bin/sh
 
 cd "$(dirname "${BASH_SOURCE}")"
-git pull origin master
+[ -z "$NO_PULL" ] && git pull origin master
 
 function doIt() {
   rsync \

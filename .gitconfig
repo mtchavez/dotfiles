@@ -43,13 +43,12 @@
 [user]
     name = Chavez
     email = matthew@el-chavez.me
-    signingkey = C810C27E
+    signingkey = 74FB05D95400F134B468EFC00729FFBAC810C27E
 [init]
     defaultBranch = main
 [push]
     default = upstream
 [pull]
-    default = upstream
     rebase = true
 [rebase]
     autoSquash = true
@@ -60,5 +59,11 @@
     pruneExpire = 12 hours ago
 [merge]
     tool = opendiff
+# Fetch/clone over HTTPS (no SSH key needed on a new machine), push over SSH.
 [url "git@github.com:"]
-	insteadOf = https://github.com/
+	pushInsteadOf = https://github.com/
+[filter "lfs"]
+	process = git-lfs filter-process
+	required = true
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f

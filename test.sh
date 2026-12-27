@@ -18,7 +18,7 @@ trap 'rm -rf "$tmp"' EXIT
 
 # Secrets: the repo is public.
 if command -v gitleaks >/dev/null; then
-  check "secrets (gitleaks)" gitleaks detect --no-banner --redact
+  check "secrets (gitleaks)" gitleaks detect --no-banner --redact -v
 else
   skip "secrets" gitleaks
 fi

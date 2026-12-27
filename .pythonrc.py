@@ -16,7 +16,7 @@ def save_history(history_path=history_path):
 if os.path.exists(history_path):
     try:
         readline.read_history_file(history_path)
-    except Exception, e:
+    except Exception as e:
         print("Failed to load history file: %s\nReason: %s" % (history_path, e))
 
 atexit.register(save_history)

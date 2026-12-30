@@ -48,7 +48,7 @@ To update later on, just run that command again.
 
 ## Requirements
 
-These dotfiles only manage configuration. Installing the tools themselves (Homebrew packages and apps) is handled by a separate machine provisioning repo. The configs expect: fish, tmux, asdf, starship, zoxide, eza, fzf, direnv, jenv, lazygit, sesh, rmpc and Ghostty.
+These dotfiles only manage configuration. Installing the tools themselves (Homebrew packages and apps) is handled by a separate machine provisioning repo. The configs expect: fish, tmux, mise, starship, zoxide, eza, fzf, direnv, jenv, lazygit, sesh, rmpc and Ghostty.
 
 - **fish** is the main shell. The config is `~/.config/fish/config.fish`.
 - **tmux** uses [tpm](https://github.com/tmux-plugins/tpm). Install tpm with `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm`, start tmux, then press `prefix + I` to install the plugins.
@@ -108,3 +108,7 @@ Suggestions and improvements are welcome in the [issues](https://github.com/mtch
 * [Kevin Suttle](http://kevinsuttle.com/) and his [dotfiles repository](https://github.com/kevinSuttle/dotfiles) and [OSXDefaults project](https://github.com/kevinSuttle/OSXDefaults), which aims to provide better documentation for [`~/.osx`](http://mths.be/osx)
 
 * anyone who [contributed a patch](https://github.com/mathiasbynens/dotfiles/contributors) or [made a helpful suggestion](https://github.com/mathiasbynens/dotfiles/issues)
+
+## Overwrites
+
+`bootstrap.sh` rsyncs this repo over `$HOME` and does not symlink. Local edits to managed configs (ghostty, eza, rmpc, fish) are replaced on the next run. Edit them here instead. Machine provisioning should call `NO_PULL=1 ./bootstrap.sh -p`, which skips the prompt and the terminal `reset`.

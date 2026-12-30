@@ -3,9 +3,6 @@ set default_path /usr/bin /usr/sbin /bin /sbin
 set homebrew /opt/homebrew/bin /opt/homebrew/sbin /usr/local/bin
 set home_bin $HOME/bin
 
-set -gx ASDF_DATA_DIR $HOME/.asdf
-set asdf_shims $ASDF_DATA_DIR/shims
-
 ### Ruby
 # . (rbenv init -|psub)
 # set rbenv_paths $HOME/.rbenv/shims
@@ -25,7 +22,7 @@ set -gx PNPM_HOME $pnpm_home
 set python_paths /opt/homebrew/opt/python/libexec/bin
 
 ### Set PATH
-set -gx PATH $asdf_shims $go_paths $rust_paths $python_paths $homebrew $home_bin $pnpm_home $default_path
+set -gx PATH $go_paths $rust_paths $python_paths $homebrew $home_bin $pnpm_home $default_path
 
 ### Python ###
 set -e PYTHON_VERSION
@@ -163,20 +160,11 @@ if test -d ~/.config/fish/custom
 end
 
 #
-# Load ASDF Version Manager if exists and is asked for
+# mise version manager
 #
-if test -z $ASDF_DATA_DIR
-    set _asdf_shims "$HOME/.asdf/shims"
-else
-    set _asdf_shims "$ASDF_DATA_DIR/shims"
+if type -q mise
+    mise activate fish | source
 end
-
-# Do not use fish_add_path (added in Fish 3.2) because it
-# potentially changes the order of items in PATH
-if not contains $_asdf_shims $PATH
-    set -gx --prepend PATH $_asdf_shims
-end
-set --erase _asdf_shims
 
 #
 # Direnv hook

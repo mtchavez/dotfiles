@@ -163,3 +163,11 @@ build
 !.config/fish/custom/.gitkeep
 
 **/.claude/settings.local.json
+
+# Never track: credentials/state. The repo is public.
+.config/gh/
+.config/github-copilot/
+.config/op/
+.config/1Password/
+.config/configstore/
+.config/mpd/

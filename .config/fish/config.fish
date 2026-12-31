@@ -169,8 +169,8 @@ end
 #
 # Direnv hook
 #
-if test -f /opt/homebrew/bin/direnv
-    eval (direnv hook fish)
+if command -q direnv
+    direnv hook fish | source
 end
 
 #

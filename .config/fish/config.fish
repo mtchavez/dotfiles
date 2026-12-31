@@ -183,7 +183,7 @@ end
 #
 # If using starship cross shell prompt, initialize it.
 #
-if test -f /opt/homebrew/bin/starship
+if command -q starship
     starship init fish | source
 end
 

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
 cd "$(dirname "${BASH_SOURCE}")"
 [ -z "$NO_PULL" ] && git pull origin master
